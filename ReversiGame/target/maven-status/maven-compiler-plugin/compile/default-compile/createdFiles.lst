@@ -1,0 +1,5 @@
+view\ReversiView.class
+controller\ReversiController.class
+controller\ReversiController$1.class
+view\ReversiView$1.class
+model\ReversiModel.class
