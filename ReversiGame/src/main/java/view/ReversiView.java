@@ -4,8 +4,13 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.awt.geom.Ellipse2D;
+import model.Observer;
+import model.ReversiModel;
 
-public class ReversiView extends JFrame {
+public class ReversiView extends JFrame implements Observer {
+    
+    private ReversiModel model;
+
     private JButton botaoReiniciar;
     private JLabel labelStatus;
     private JLabel labelPontuacaoPreto;
@@ -13,13 +18,13 @@ public class ReversiView extends JFrame {
     private JButton[][] botoesTabuleiro;
     private static final int TAMANHO_TABULEIRO = 8;
 
-
-    public ReversiView() {
+    public ReversiView(ReversiModel model) {
+        this.model = model;
+        
         setTitle("Reversi");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
 
-        // Painel Superior (Status e Pontuação)
         JPanel painelSuperior = new JPanel(new BorderLayout());
         labelStatus = new JLabel("Status: ", SwingConstants.CENTER);
         painelSuperior.add(labelStatus, BorderLayout.CENTER);
@@ -30,13 +35,10 @@ public class ReversiView extends JFrame {
         painelPontuacao.add(labelPontuacaoPreto);
         painelPontuacao.add(labelPontuacaoBranco);
         painelSuperior.add(painelPontuacao, BorderLayout.SOUTH);
-        
         add(painelSuperior, BorderLayout.NORTH);
 
-        // Painel do Tabuleiro
         JPanel painelTabuleiro = new JPanel(new GridLayout(TAMANHO_TABULEIRO, TAMANHO_TABULEIRO));
         botoesTabuleiro = new JButton[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO];
-        
         for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
             for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
                 JButton botao = new JButton();
@@ -48,7 +50,6 @@ public class ReversiView extends JFrame {
         }
         add(painelTabuleiro, BorderLayout.CENTER);
 
-        // Painel Inferior com o botão de reiniciar
         JPanel painelInferior = new JPanel();
         botaoReiniciar = new JButton("Reiniciar Jogo");
         painelInferior.add(botaoReiniciar);
@@ -59,9 +60,15 @@ public class ReversiView extends JFrame {
         setVisible(true);
     }
     
-    /**
-     * Método para adicionar o listener ao botão de reiniciar.
-     */
+    @Override
+    public void update() {
+        desenharTabuleiro(model.getTabuleiro());
+        setPontuacao(model.getPontuacaoJogador1(), model.getPontuacaoJogador2());
+        
+        String jogador = model.getJogadorAtual() == 1 ? "Preto" : "Branco";
+        setStatus("Vez do jogador " + jogador + ".");
+    }
+    
     public void addReiniciarListener(ActionListener listener) {
         botaoReiniciar.addActionListener(listener);
     }
@@ -114,14 +121,9 @@ public class ReversiView extends JFrame {
             }
 
             @Override
-            public int getIconWidth() {
-                return 40;
-            }
-
+            public int getIconWidth() { return 40; }
             @Override
-            public int getIconHeight() {
-                return 40;
-            }
+            public int getIconHeight() { return 40; }
         };
     }
 }

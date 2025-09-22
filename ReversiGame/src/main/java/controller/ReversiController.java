@@ -13,27 +13,16 @@ public class ReversiController {
     public ReversiController(ReversiModel model, ReversiView view) {
         this.model = model;
         this.view = view;
-        
         adicionarListeners();
-        atualizarView();
     }
 
     private void adicionarListeners() {
-        // Adiciona listener para cada botão do tabuleiro
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
                 view.addBotaoListener(new TabuleiroListener(), i, j);
             }
         }
-        
-        // Adiciona listener para o botão de reiniciar
-        view.addReiniciarListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                model.reiniciarJogo();
-                atualizarView();
-            }
-        });
+        view.addReiniciarListener(e -> model.reiniciarJogo());
     }
     
     private void handleJogada(int linha, int coluna) {
@@ -42,7 +31,6 @@ public class ReversiController {
             
             if (!model.temJogadaValida()) {
                 if (model.isFimDeJogo()) {
-                    atualizarView();
                     declararVencedor();
                     return;
                 }
@@ -52,22 +40,12 @@ public class ReversiController {
                 model.mudarTurno();
             }
 
-            atualizarView();
-
             if (model.isFimDeJogo()) {
                 declararVencedor();
             }
         } else {
             view.setStatus("Jogada inválida! Tente novamente.");
         }
-    }
-    
-    private void atualizarView() {
-        view.desenharTabuleiro(model.getTabuleiro());
-        view.setPontuacao(model.getPontuacaoJogador1(), model.getPontuacaoJogador2());
-        
-        String jogador = model.getJogadorAtual() == 1 ? "Preto" : "Branco";
-        view.setStatus("Vez do jogador " + jogador + ".");
     }
     
     private void declararVencedor() {
@@ -99,7 +77,13 @@ public class ReversiController {
 
     public static void main(String[] args) {
         ReversiModel model = new ReversiModel();
-        ReversiView view = new ReversiView();
+        
+        ReversiView view = new ReversiView(model);
+        
+        model.addObserver(view);
+        
         new ReversiController(model, view);
+
+        view.update();
     }
 }
